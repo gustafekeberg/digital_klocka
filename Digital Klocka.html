@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <title>Digital Klocka</title>
+  <link href="https://fonts.googleapis.com/css2?family=Audiowide&display=swap" rel="stylesheet">
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Audiowide', sans-serif;
+      transition: background-color 0.3s, color 0.3s;
+      user-select: none;
+    }
+
+    #clock {
+      font-size: 22vw;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    body.light {
+      background-color: #fff;
+      color: #000;
+    }
+
+    body.dark {
+      background-color: #000;
+      color: #fff;
+    }
+
+    body.hide-cursor {
+      cursor: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="clock">00:00</div>
+
+  <script>
+    function updateClock() {
+      const now = new Date();
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('clock').textContent = `${hours}:${minutes}`;
+    }
+
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Klick på klockan växlar tema
+    document.getElementById('clock').addEventListener('click', toggleTheme);
+
+    // Dubbelklick på bakgrunden växlar helskärm
+    document.body.addEventListener('dblclick', (e) => {
+      if (e.target.id !== 'clock') {
+        toggleFullscreen();
+      }
+    });
+
+    // Tangenttryckningar
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'f' || e.key === 'F') {
+        toggleFullscreen();
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        toggleTheme();
+      }
+    });
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+        startCursorHideTimer();
+      } else {
+        document.exitFullscreen();
+        stopCursorHideTimer();
+        document.body.classList.remove('hide-cursor');
+      }
+    }
+
+    function toggleTheme() {
+      const body = document.body;
+      if (body.classList.contains('light')) {
+        body.classList.remove('light');
+        body.classList.add('dark');
+      } else if (body.classList.contains('dark')) {
+        body.classList.remove('dark');
+        body.classList.add('light');
+      } else {
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        body.classList.add(prefersDark ? 'light' : 'dark');
+      }
+    }
+
+    // Cursor-hide funktionalitet
+    let cursorTimer;
+
+    function startCursorHideTimer() {
+      document.addEventListener('mousemove', resetCursorTimer);
+      resetCursorTimer();
+    }
+
+    function stopCursorHideTimer() {
+      clearTimeout(cursorTimer);
+      document.removeEventListener('mousemove', resetCursorTimer);
+    }
+
+    function resetCursorTimer() {
+      document.body.classList.remove('hide-cursor');
+      clearTimeout(cursorTimer);
+      cursorTimer = setTimeout(() => {
+        document.body.classList.add('hide-cursor');
+      }, 3000); // 3 sekunder
+    }
+  </script>
+</body>
+</html>
